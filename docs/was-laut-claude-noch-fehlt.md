@@ -1,5 +1,5 @@
 # Was laut Claude noch fehlt
-Datum: 25.11.2026
+Datum: 02.12.2026
 
 ## Offene Fragen
 
@@ -18,7 +18,7 @@ Datum: 25.11.2026
 ### Technisch: Das entscheidet das Team
 1. **Versionen:** Im Repo stecken schon Angular 22 und .NET 10. Laut AGENTS.md ist das aber noch offen und muss bestätigt werden.
 2. **SQL-Produkt**, z. B. SQL Server, PostgreSQL oder SQLite für die Entwicklung.
-3. **Authentifizierung:** JWT ist gesetzt. Offen sind: Wer legt Benutzer an, wie wird das Passwort gehasht, und wie authentifizieren sich die beiden Backends gegenseitig für `/api/admin` und `POST /api/leads`?
+3. **Authentifizierung:** JWT ist gesetzt. Offen sind: Wer legt Benutzer an, wie wird das Passwort gehasht, und wie authentifizieren sich Benutzer für `/api/admin`?
 4. **Anbindung an die Firmendatenbank:** Welche API gibt es überhaupt, mit welchen Feldern, wie oft wird abgeglichen, und was passiert mit Bausteinen, die dort wegfallen? Das ist das größte technische Risiko, weil darüber noch nichts bekannt ist.
 5. **Hosting, Testumgebung und Deployment.** Der AG will jederzeit testen können.
 6. **Verschlüsselung der Datenbank** (SICH-01) und das **Backup-Verfahren** (WART-01).
@@ -28,11 +28,11 @@ Datum: 25.11.2026
 1. **Projektstruktur.** Das ist der eigentliche Blocker:
    - Im Repo liegt nur die BookLoans-Vorlage. Einen Ordner für die Verwaltungsapp gibt es nicht.
    - `Konventionen.md` sagt „Code im Ordner `src`“, der Code liegt aber unter `Heizungskonfigurator/`. Das widerspricht sich.
-   - Festzulegen sind: Ordnerstruktur für beide Apps, Projektnamen, wie die Backend-Projekte aufgeteilt werden (API, Datenbankzugriff, Logik, Tests) und Befehle für Build, Test und Start. Die Befehle gehören dann auch in AGENTS.md unter „Befehle und Struktur“.
+   - Festzulegen sind: Ordnerstruktur für beide Frontends und das gemeinsame Backend, Projektnamen, wie das Backend aufgeteilt wird (API, Datenbankzugriff, Logik, Tests) und Befehle für Build, Test und Start. Die Befehle gehören dann auch in AGENTS.md unter „Befehle und Struktur“.
    - Außerdem die schon eingecheckten `bin`/`obj`/`.vs`-Dateien aus Git entfernen.
 2. **Coding-Konventionen für den Code.** `Konventionen.md` regelt bisher nur Markdown und Git. Es fehlt: Benennung (Englisch oder Deutsch im Code?), Formatierung (.editorconfig für C#), Aufbau der API (REST-Stil, Fehlerformat) und Aufbau der Angular-Komponenten.
-3. **Datenmodell als ERD für beide Datenbanken.** Im Solution Design steht das Modell für Fragen, Regeln und Leads. Es fehlen Bausteine, Benutzer und Rollen, Statusverlauf, Notizen und Benachrichtigungen. Im Protokoll vom 21.10. war ein ERD ohnehin schon gefordert.
-4. **API-Vertrag** zwischen den beiden Backends und zu den Frontends, am besten als OpenAPI. Im Frontend ist der openapi-generator schon eingerichtet (`openapitools.json`).
+3. **Datenmodell:** Das ERD für die gemeinsame Datenbank liegt in `Diagramme/ERD.md`. Offen sind die Notizen.
+4. **API-Vertrag** zwischen dem Backend und den beiden Frontends, am besten als OpenAPI. Im Frontend ist der openapi-generator schon eingerichtet (`openapitools.json`).
 5. **Backlog für den ersten Sprint:** Die Anforderungen in Issues zerlegen, eines pro Person, und festlegen, wann ein Issue als fertig gilt. Laut Protokoll ist das Pflicht.
 6. **CI:** Es gibt bisher nur einen Frontend-Build. Ein Backend-Build mit Tests fehlt (WART-03).
 7. **Testdaten:** Ein fiktiver Fragenkatalog, fiktive Bausteine und fiktive Regeln, damit ohne die Angaben des AG weitergearbeitet werden kann.

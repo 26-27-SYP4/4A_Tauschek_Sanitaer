@@ -7,14 +7,14 @@ Heizungskonfigurator mit Kostenschätzung in einem Git-Repository mit zwei Anwen
 - Heizungskonfigurator: öffentliche Kundenanwendung ohne Kundenkonto
 - Verwaltungsapp: interne Leadverwaltung für angemeldete Benutzer
 
-Jede Anwendung hat ihr eigenes Angular/TypeScript-Frontend und ihr eigenes C#/.NET-Backend. Eine spätere Aufteilung auf zwei Repositories ist möglich, aber nicht ohne Freigabe vorzunehmen. Was nur für eine Anwendung gilt, steht unter „Anwendungsspezifisch“ am Ende.
+Jede Anwendung hat ihr eigenes Angular/TypeScript-Frontend. Beide verwenden ein gemeinsames C#/.NET-Backend mit einer gemeinsamen Datenbank. Was nur für eine Anwendung gilt, steht unter „Anwendungsspezifisch“ am Ende.
 
 ## Datenspeicherung
 
-- Leads: speichert und verwaltet das Backend der Verwaltungsapp. Der Heizungskonfigurator übergibt neue Leads an dieses Backend.
-- Bausteine inklusive Artikel und Preise: speichert das Backend des Heizungskonfigurators. Artikel und Preise werden über eine API-Schnittstelle aus der Firmendatenbank des AG übernommen.
-- Fragen, Regeln und Versionen des Fragenkatalogs: speichert das Backend des Heizungskonfigurators. Die Verwaltungsapp bearbeitet sie ausschließlich über dessen API.
-- Datenbankschema und EF-Core-Migrationen liegen im Backend, das die jeweiligen Daten speichert.
+- Das gemeinsame Backend speichert Leads, Benutzer, Bausteine sowie Fragen, Regeln und Versionen des Fragenkatalogs in einer Datenbank (siehe `docs/Diagramme/ERD.md`).
+- Artikel und Preise werden über eine API-Schnittstelle aus der Firmendatenbank des AG übernommen.
+- Beide Frontends greifen ausschließlich über die API des Backends auf die Daten zu.
+- Datenbankschema und EF-Core-Migrationen liegen im Backend.
 
 ## Befehle und Struktur
 
@@ -23,7 +23,7 @@ Noch nicht festgelegt. Keine Build-, Test- oder Setup-Befehle raten und keine Pr
 ## Dokumente
 
 - `docs/Konventionen.md`: verbindlicher Coding-Stil
-- `docs/Glossar.md`: verbindliche Begriffe (z. B. LeadDB, KundenDB)
+- `docs/Glossar.md`: verbindliche Begriffe (z. B. Endkunde, KundenDB)
 - `docs/Anforderungen.md`: priorisierte Anforderungen und Prüfkriterien
 - `docs/Fachliches_Konzept.md`: fachliche Abläufe
 - `docs/Stakeholderanalyse.md`: Stakeholder und Abstimmungsbedarf
@@ -45,7 +45,6 @@ Vor Änderungen die relevanten Dokumente und den vorhandenen Code lesen. Bei Wid
 ## Technische Regeln
 
 - Datenbankzugriff ausschließlich über Entity Framework Core. Keine weiteren ORMs, kein direktes SQL.
-- Daten werden nur von dem Backend geschrieben, das sie laut „Datenspeicherung“ speichert. Nie aus beiden Backends dieselben Tabellen schreiben; die andere Anwendung greift über die API des zuständigen Backends zu.
 - Keine Frameworks, Abhängigkeiten, Projektstruktur, gemeinsamen Pakete oder neuen Repositories ohne Freigabe.
 - Bestehende Tests nicht löschen oder abschwächen, um sie zum Bestehen zu bringen.
 
@@ -53,7 +52,7 @@ Vor Änderungen die relevanten Dokumente und den vorhandenen Code lesen. Bei Wid
 
 - Keine Preise, Prozentsätze für die Preisspanne, Standardwerte, Produktregeln oder Prioritätsgewichtungen erfinden. Fehlen freigegebene Angaben, nachfragen.
 - Artikel und Preise stammen aus der Firmendatenbank und werden über eine API-Schnittstelle übernommen; Zugriff darauf nur lesend.
-- Antworten eines Leads bleiben dem Fragenstand zum Anfragezeitpunkt zugeordnet: Der Lead speichert Versionsnummer, Fragetexte, Antworten und die Begründung (zutreffende Regeln) selbst. Regeln neuer Versionen werden nie auf alte Leads angewendet.
+- Antworten eines Leads bleiben dem Fragenstand zum Anfragezeitpunkt zugeordnet: Der Lead verweist auf die Version (`CatalogVersionId`) und speichert seine Antworten und die Begründung als Verweise auf Fragen und zutreffende Regeln dieser Version; Name und Preis der Bausteine werden kopiert. Regeln neuer Versionen werden nie auf alte Leads angewendet.
 - Veröffentlichte Versionen des Fragenkatalogs sind unveränderlich. Der Key ist die Variable, in der eine Antwort gespeichert wird; Regeln beziehen sich auf Keys. Pro Version befüllt jeder Key genau eine Frage.
 - Details zu Abläufen stehen in `docs/Fachliches_Konzept.md`, nicht hier.
 
@@ -87,12 +86,11 @@ Ohne Freigabe nichts festlegen oder konfigurieren zu:
 - „Ich weiß nicht“ nur mit freigegebenem Standardwert behandeln; Wert und Annahme in Lead und PDF festhalten.
 - Preise nur als unverbindliche Spanne: Summe aus Preis × Menge, abzüglich bzw. zuzüglich eines Prozentsatzes, den der AG festlegt.
 - Bausteine werden ausschließlich über Regeln gewählt; nur aktive Bausteine. Trifft eine Regel „persönliche Beratung“ zu oder wurde kein Baustein gewählt: kein automatisches Angebot, Lead für persönliche Beratung markieren. Unlogische oder technisch ungünstige Kombinationen werden über Hinweis-Regeln festgelegt und dem Endkunden schon bei der Eingabe angezeigt.
-- Nach dem Absenden: Lead mit Antworten, Bausteinen und Schätzung an das Backend der Verwaltungsapp übergeben, PDF mit Kostenspanne, Bausteinen, Annahmen und Hinweisen erstellen, den AG und alle weiteren Benutzer mit aktivierter Benachrichtigung per E-Mail über den neuen Lead informieren (nur Hinweis und Link, Details stehen in der Verwaltungsapp). Ein fehlgeschlagener Versand darf die Leadspeicherung nicht verhindern.
+- Nach dem Absenden: Lead mit Antworten, Bausteinen und Schätzung im Backend speichern, PDF mit Kostenspanne, Bausteinen, Annahmen und Hinweisen erstellen, den AG und alle weiteren Benutzer mit aktivierter Benachrichtigung per E-Mail über den neuen Lead informieren (nur Hinweis und Link, Details stehen in der Verwaltungsapp). Ein fehlgeschlagener Versand darf die Leadspeicherung nicht verhindern.
 - Datenschutz-Zustimmung mit Zeitpunkt speichern.
 
 ### Verwaltungsapp (Leadverwaltung)
 
-- Speichert die Leads (siehe „Datenspeicherung“).
 - Nur für angemeldete Benutzer. Rollen und Berechtigungen serverseitig durchsetzen.
-- Fragen und Regeln bearbeiten und veröffentlichen dürfen Administrator und Geschäftsführer; Mitarbeiter nur lesen. Gespeichert werden sie im Backend des Heizungskonfigurators (siehe „Datenspeicherung“).
+- Fragen und Regeln bearbeiten und veröffentlichen dürfen Administrator und Geschäftsführer; Mitarbeiter nur lesen.
 - Authentifizierungsdetails sind offen (siehe oben) und vor jeder Arbeit daran zu klären.
