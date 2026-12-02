@@ -1,6 +1,6 @@
 # Fachliches Konzept: Heizungskonfigurator
-Version: 0.6.0  
-Datum: 25.11.2026  
+Version: 0.7.0  
+Datum: 02.12.2026  
 Autor(en): Geßwagner David, Tauschek Stefan, Weißenhofer Moritz, Wiesner Felix  
 Auftraggeber: Tauschek Sanitär Heizung GmbH  
 AG bedeutet im Folgenden: Auftraggeber  
@@ -25,7 +25,7 @@ Der Konfigurator muss flexibel in der Erweiterbarkeit der Fragen sein, damit bes
 ## Bausteine
 Die Kostenschätzung wird aus standardisierten Bausteinen zusammengesetzt. Ein Baustein ist ein konkretes, vordefiniertes Produkt oder Leistungspaket aus dem Sortiment des AG, zum Beispiel ein Pelletkessel, ein Pufferspeicher oder die Montage. Regeln wählen anhand der Antworten des Endkunden die Bausteine aus; das System zählt ihre Preise zu einem groben Angebot zusammen.
 
-Die Bausteine werden über eine API-Schnittstelle aus der Firmendatenbank des AG in die Datenbank des Heizungskonfigurators übernommen und automatisch zusammengeführt.
+Die Bausteine werden über eine API-Schnittstelle aus der Firmendatenbank des AG in die eigene Datenbank übernommen und automatisch zusammengeführt.
 
 ### Merkmale eines Bausteins
 | Merkmal | Beschreibung | Beispiel |
@@ -139,7 +139,7 @@ Veröffentlichte Versionen werden nicht mehr verändert. Frühere Versionen kön
 ## Leadverwaltung
 
 ### Entstehung eines Leads
-Ein Lead entsteht automatisch, wenn der Kunde den Konfigurator absendet, und wird im Backend der Verwaltungsapp gespeichert. Er enthält:
+Ein Lead entsteht automatisch, wenn der Kunde den Konfigurator absendet, und wird in der gemeinsamen Datenbank von Heizungskonfigurator und Verwaltungsapp gespeichert. Er enthält:
 - Kontaktdaten des Kunden und die Zustimmung zum Datenschutz
 - sonstige Bemerkungen des Kunden, falls angegeben
 - die Versionsnummer des Fragenkatalogs, mit der die Konfiguration erstellt wurde

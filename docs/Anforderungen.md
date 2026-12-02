@@ -1,9 +1,9 @@
 # Anforderungen: Heizungskonfigurator
-Version: 0.6.0  
-Datum: 25.11.2026  
+Version: 0.6.1  
+Datum: 02.12.2026  
 Autor(en): Geßwagner David, Tauschek Stefan, Weißenhofer Moritz, Wiesner Felix  
 Auftraggeber: Tauschek Sanitär Heizung GmbH  
-Grundlage: `Fachliches_Konzept.md` v0.6.0, `Solution_Design.md` v0.4.0, Entwurf „Heizungs-Konfigurator“ des AG (Oktober 2026). Beide genannten Markdown-Dateien liegen im selben Ordner wie dieses Dokument.
+Grundlage: `Fachliches_Konzept.md` v0.7.0, `Solution_Design.md` v0.5.0, Entwurf „Heizungs-Konfigurator“ des AG (Oktober 2026). Beide genannten Markdown-Dateien liegen im selben Ordner wie dieses Dokument.
  
 AG = Auftraggeber, Endkunde = Kunde des AG
  
