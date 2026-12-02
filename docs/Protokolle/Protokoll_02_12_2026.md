@@ -17,4 +17,5 @@
 - Sollen mit Code-First arbeiten
 
 # Besprechung nach dem Metting:
-- Wir machen nur eine Datenbank, ein Backend und zwei Frontends 
+- Wir machen nur eine Datenbank, ein Backend und zwei Frontends(Konfigurator, Verwaltungsapp) 
+- Wir machen nur 1 Repo, weil es weniger Aufwand zum deployen ist.
