@@ -13,5 +13,8 @@
 
 ## Technik:
 - Issue zur Diskussion wegen 2 Datenbanken erstellen (Akzeptanzkriterium)
-- Nochmal wegen getrennte Frontends & Backend diskutieren
+- - Nochmal wegen getrennte Frontends & Backend diskutieren
 - Sollen mit Code-First arbeiten
+
+# Besprechung nach dem Metting:
+- Wir machen nur eine Datenbank, ein Backend und zwei Frontends 
