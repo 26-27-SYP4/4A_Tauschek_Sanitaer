@@ -1,5 +1,5 @@
 # Solution Design
-- Version 0.5.0
+- Version 0.6.0
 - Datum: 02.12.2026
 - Autor(en): Geßwagner David, Tauschek Stefan, Weißenhofer Moritz, Wiesner Felix
 - Auftraggeber: Tauschek Sanitär Heizung GmbH
@@ -51,12 +51,11 @@ Jede Version ist ein vollständiger, eigener Satz von Datensätzen (Schnappschus
 
 | Tabelle | Wichtige Felder | Hinweise |
 | ------- | --------------- | -------- |
-| `CatalogVersion` | `Id`, `VersionNumber` (leer beim Entwurf), `Status` (Draft/Published), `PublishedAt`, `PublishedByUserId`, `Comment`, `ChangeLog` | Genau ein Datensatz mit Status Draft. Veröffentlichte Datensätze werden nie geändert. |
+| `CatalogVersion` | `Id`, `VersionNumber` (leer beim Entwurf), `Status` (Draft/Published), `PublishedAt`, `PublishedByUserId`, `Comment` | Genau ein Datensatz mit Status Draft. Veröffentlichte Datensätze werden nie geändert. |
 | `Question` | `Id`, `CatalogVersionId`, `QuestionId` (stabil), `Key`, `Text`, `AnswerType` (Enum/Number/Boolean), `HelpText`, `AllowUnknown`, `DefaultValue`, `Unit`, `Min`, `Max`, `Position`, `IsActive` | `QuestionId` identifiziert die Frage, `Key` ist der Name der Variable, in die die Antwort geschrieben wird. Beide sind je Version eindeutig; derselbe `Key` kann in späteren Versionen von einer anderen Frage befüllt werden. `Position` bestimmt die Reihenfolge; Verschieben ändert nur `Position`. |
 | `AnswerOption` | `Id`, `QuestionRowId`, `Text`, `Position` | Nur bei `AnswerType = Enum` |
 | `Rule` | `Id`, `CatalogVersionId`, `RuleId` (stabil), `Name`, `IsActive`, `ActionType`, `ComponentId`, `FixedQuantity`, `TargetQuestionId`, `HintText` | Welche Felder genutzt werden, hängt von `ActionType` ab (siehe unten). |
-| `ConditionGroup` | `Id`, `RuleRowId`, `Position` | Bedingungen innerhalb einer Gruppe: UND; Gruppen untereinander: ODER |
-| `Condition` | `Id`, `ConditionGroupId`, `Key`, `Operator`, `Value` | `Value` als Text; Zahlen kulturunabhängig (Punkt als Dezimaltrennzeichen) |
+| `Condition` | `Id`, `RuleRowId`, `GroupNumber`, `Key`, `Operator`, `Value` | Gleiche `GroupNumber` innerhalb einer Regel: UND; verschiedene: ODER. `Value` als Text; Zahlen kulturunabhängig (Punkt als Dezimaltrennzeichen) |
 
 **ActionType und genutzte Felder:**
 
@@ -76,20 +75,20 @@ Bedingungen beziehen sich auf den `Key`, nicht auf die Frage. Nur `ShowQuestion`
 - **Bearbeiten:** Alle Änderungen gehen nur auf den Entwurf. Gegen gleichzeitige Bearbeitung durch zwei Benutzer schützt ein Concurrency-Token in EF Core (der zweite Speichervorgang wird mit Hinweis abgelehnt).
 - **Prüfen (Validate):** Jeder in Regeln verwendete `Key` wird von genau einer aktiven Frage befüllt; Werte verweisen auf vorhandene Antwortmöglichkeiten; Bausteine sind aktiv und vorhanden; Operator passt zum `AnswerType` der befüllenden Frage; jeder `Key` und jede `QuestionId` kommt nur einmal vor; Bedingungen einer `ShowQuestion`-Regel verwenden nur Keys von Fragen mit kleinerer `Position` als die Zielfrage (verhindert Zyklen und Vorgriffe).
 - **Veröffentlichen:** In einer Datenbanktransaktion: Prüfung erneut ausführen, `VersionNumber` = höchste Nummer + 1, `Status = Published`, `PublishedAt`, `PublishedByUserId`, `Comment` setzen.
-- **Änderungsliste:** Vergleich von Entwurf und letzter veröffentlichter Version über die stabilen IDs: neu (ID nur im Entwurf), gelöscht (ID nur in der alten Version), deaktiviert, verschoben (`Position` geändert), geändert (sonstige Felder, auch `Key` und `AnswerType`). Wird als `ChangeLog` mit der Version gespeichert.
+- **Änderungsliste:** Vergleich einer Version bzw. des Entwurfs mit der vorherigen veröffentlichten Version über die stabilen IDs: neu (ID nur in der neuen Version), gelöscht (ID nur in der alten Version), aktiviert bzw. deaktiviert (`IsActive` geändert), verschoben (`Position` geändert), geändert (sonstige Felder, auch `Key` und `AnswerType`). Wird bei der Anzeige berechnet und nicht gespeichert.
 - **Wiederherstellen:** Kopiert eine alte Version als neuen Entwurf; erst das Veröffentlichen erzeugt die neue Version.
 
 ### Speicherung im Lead
-Der Lead speichert Fragen, Antworten, Begründung und Bausteine als Kopie zum Anfragezeitpunkt. Die Versionsnummer ergibt sich aus `CatalogVersionId`.
+Antworten und Begründung verweisen auf Fragen und Regeln der unveränderlichen Version. Name und Preis der Bausteine werden kopiert, weil der Abgleich mit der Firmendatenbank sie ändern kann. Die Versionsnummer ergibt sich aus `CatalogVersionId`.
 
 | Tabelle | Wichtige Felder |
 | ------- | --------------- |
 | `Lead` | bisherige Felder, zusätzlich `Remarks` (optionale sonstige Bemerkungen, nicht in Regeln verwendet), `CatalogVersionId`, `HeatingSystem` (Antwort auf die Frage mit dem Key `heizsystem`), `NeedsConsultation`, `CostMin`, `CostMax`, `AssignedUserId` (zuständiger Benutzer) |
-| `LeadAnswer` | `LeadId`, `QuestionId`, `Key`, `QuestionText`, `AnswerType`, `Position`, `WasShown`, `Value`, `IsUnknown`, `AssumedValue` |
-| `LeadRuleHit` | `LeadId`, `RuleId`, `RuleName`, `ConditionText` (Klartext), `MatchedValues` (Key = Wert der maßgeblichen Antworten), `ActionType`, `Result` (z. B. „2 × Art.-Nr. 4711“) |
-| `LeadComponent` | `LeadId`, `ComponentId`, `ArticleNumber`, `Name`, `Quantity`, `Price` |
+| `LeadAnswer` | `LeadId`, `QuestionRowId`, `Value` (leer bei „Ich weiß nicht“), `IsUnknown` |
+| `LeadRuleHit` | `LeadId`, `RuleRowId` |
+| `LeadComponent` | `LeadId`, `ComponentId`, `Name`, `Quantity`, `Price` |
 
-`LeadAnswer` enthält **alle** Fragen der Version, auch nicht eingeblendete (`WasShown = false`, ohne Wert). Antworten sind damit Key/Value-Paare mit Fragetext zum Anfragezeitpunkt.
+Nicht eingeblendete Fragen haben keinen Eintrag in `LeadAnswer`. Bei `IsUnknown` gilt `Question.DefaultValue` als Annahme.
 
 ### Schnittstellen
 | Richtung | Endpunkt | Zweck |
@@ -111,7 +110,7 @@ Die `/api/admin`-Endpunkte sind nicht öffentlich und prüfen Berechtigungen ser
 2. Der Benutzer legt Fragen an, ändert, verschiebt (neue `Position`) oder löscht sie, legt Regeln mit Bedingungsgruppen an und aktiviert, deaktiviert oder löscht sie. Jede Änderung wird sofort im Entwurf gespeichert; der öffentliche Konfigurator bleibt unverändert.
 3. Der Benutzer startet die Prüfung. Fehler werden mit Verweis auf die betroffene Frage bzw. Regel angezeigt.
 4. Im Testmodus gibt der Benutzer Beispielantworten ein. Das Backend führt dieselbe Berechnung wie bei C) aus und liefert eingeblendete Fragen, zutreffende Regeln, Bausteine und Kostenspanne zurück, ohne einen Lead zu erzeugen.
-5. Der Benutzer bestätigt mit optionalem Kommentar. Das Backend prüft erneut, vergibt die Versionsnummer, speichert die Änderungsliste und macht die Version zur aktuellen.
+5. Der Benutzer bestätigt mit optionalem Kommentar. Das Backend prüft erneut, vergibt die Versionsnummer und macht die Version zur aktuellen.
 
 ### B) Endkunde füllt den Konfigurator aus
 1. Das Frontend lädt `GET /api/catalog/current` und merkt sich die `CatalogVersionId`.
@@ -130,15 +129,15 @@ Die Auswertung im Frontend dient nur der Bedienung. Das Backend wertet beim Abse
 5. **Hinweisregeln auswerten:** zutreffende aktive `ShowHint`- und `PersonalConsultation`-Regeln sammeln.
 6. **Bausteine wählen:** Für jede zutreffende aktive `AddComponentFixed`-Regel den Baustein mit `FixedQuantity` übernehmen; Mengen pro `ComponentId` addieren; nur aktive Bausteine. Trifft eine `PersonalConsultation`-Regel zu oder wurde kein Baustein gewählt → `NeedsConsultation = true`.
 7. **Kostenspanne berechnen:** Summe aus `Price` × Menge, abzüglich bzw. zuzüglich des vom AG festgelegten Prozentsatzes. Bei `NeedsConsultation` keine automatische Schätzung.
-8. **Begründung erstellen:** Für jede zutreffende Regel `LeadRuleHit` mit Bedingung im Klartext, maßgeblichen Antwortwerten und Ergebnis. `HeatingSystem` aus der Antwort mit dem Key `heizsystem` übernehmen; fehlt die Frage oder wurde „Ich weiß nicht“ gewählt, bleibt es leer.
-9. **Lead speichern:** in einer Datenbanktransaktion mit allen Fragen der Version (`LeadAnswer`), Begründung (`LeadRuleHit`), Bausteinen (`LeadComponent`) und Schätzung.
+8. **Begründung erstellen:** Für jede zutreffende Regel einen Eintrag in `LeadRuleHit` anlegen. `HeatingSystem` aus der Antwort mit dem Key `heizsystem` übernehmen; fehlt die Frage oder wurde „Ich weiß nicht“ gewählt, bleibt es leer.
+9. **Lead speichern:** in einer Datenbanktransaktion mit den Antworten auf eingeblendete Fragen (`LeadAnswer`), Begründung (`LeadRuleHit`), Bausteinen (`LeadComponent`) und Schätzung.
 10. **PDF erstellen** mit Kostenspanne, Bausteinen, Annahmen und Hinweisen (bzw. Bestätigung „AG meldet sich persönlich“) und dem Endkunden zum Download geben.
 11. **Benachrichtigen:** Das Backend informiert die Benutzer per E-Mail. Ein Fehlschlag verhindert die Speicherung des Leads nicht.
 
 ### D) Lead in der Verwaltungsapp ansehen
-1. Die Detailansicht lädt den Lead mit `LeadAnswer`, `LeadRuleHit` und `LeadComponent` über die API.
+1. Die Detailansicht lädt den Lead mit `LeadAnswer`, `LeadRuleHit` und `LeadComponent` sowie Fragen und Regeln seiner Version über die API. Das Backend erzeugt daraus die Begründung: Bedingung im Klartext, maßgebliche Antworten und Ergebnis je Regel.
 2. Angezeigt werden die Versionsnummer, alle Fragen nach `Position` (eingeblendet oder nicht), Antworten mit gekennzeichneten Annahmen und die Begründung je Regel.
-3. Spätere Änderungen an Fragen oder Regeln wirken sich nicht aus, weil alles beim Lead gespeichert ist.
+3. Spätere Änderungen an Fragen oder Regeln wirken sich nicht aus, weil der Lead auf seine unveränderliche Version verweist.
 
 ### Offene technische Punkte
 - Wie sich Benutzer der Verwaltungsapp gegenüber den `/api/admin`-Endpunkten authentifizieren (hängt an der offenen Authentifizierungsentscheidung).

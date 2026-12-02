@@ -1,9 +1,9 @@
 # ERD: Heizungskonfigurator
-Version: 0.2.0  
+Version: 0.3.0  
 Datum: 02.12.2026  
 Autor(en): Geßwagner David, Tauschek Stefan, Weißenhofer Moritz, Wiesner Felix  
 Auftraggeber: Tauschek Sanitär Heizung GmbH  
-Grundlage: `Solution_Design.md` v0.5.0, `Anforderungen.md` v0.6.1, `Fachliches_Konzept.md` v0.7.0
+Grundlage: `Solution_Design.md` v0.6.0, `Anforderungen.md` v0.6.2, `Fachliches_Konzept.md` v0.8.0
 
 Heizungskonfigurator und Verwaltungsapp verwenden ein gemeinsames Backend mit einer Datenbank.
 
@@ -12,13 +12,14 @@ erDiagram
     CatalogVersion ||--o{ Question : "enthält"
     CatalogVersion ||--o{ Rule : "enthält"
     Question ||--o{ AnswerOption : "hat"
-    Rule ||--|{ ConditionGroup : "hat"
-    ConditionGroup ||--|{ Condition : "hat"
+    Rule ||--|{ Condition : "hat"
     Component |o--o{ Rule : "wird hinzugefügt durch"
     User |o--o{ CatalogVersion : "veröffentlicht"
     CatalogVersion ||--o{ Lead : "Grundlage für"
     Lead ||--o{ LeadAnswer : "hat"
+    Question ||--o{ LeadAnswer : "beantwortet in"
     Lead ||--o{ LeadRuleHit : "hat"
+    Rule ||--o{ LeadRuleHit : "zugetroffen in"
     Lead ||--o{ LeadComponent : "hat"
     Component ||--o{ LeadComponent : "verwendet in"
     Lead ||--o{ LeadStatusChange : "hat"
@@ -34,7 +35,6 @@ erDiagram
         datetime PublishedAt
         int PublishedByUserId FK "leer beim Entwurf"
         string Comment
-        string ChangeLog
     }
     Question {
         int Id PK
@@ -70,14 +70,10 @@ erDiagram
         guid TargetQuestionId
         string HintText
     }
-    ConditionGroup {
-        int Id PK
-        int RuleRowId FK
-        int Position
-    }
     Condition {
         int Id PK
-        int ConditionGroupId FK
+        int RuleRowId FK
+        int GroupNumber "gleiche Nummer UND, verschiedene ODER"
         string Key
         string Operator
         string Value
@@ -116,31 +112,19 @@ erDiagram
     LeadAnswer {
         int Id PK
         int LeadId FK
-        guid QuestionId
-        string Key
-        string QuestionText
-        string AnswerType
-        int Position
-        bool WasShown
-        string Value
+        int QuestionRowId FK
+        string Value "leer bei Ich weiß nicht"
         bool IsUnknown
-        string AssumedValue
     }
     LeadRuleHit {
         int Id PK
         int LeadId FK
-        guid RuleId
-        string RuleName
-        string ConditionText
-        string MatchedValues
-        string ActionType
-        string Result
+        int RuleRowId FK
     }
     LeadComponent {
         int Id PK
         int LeadId FK
         int ComponentId FK
-        string ArticleNumber
         string Name
         int Quantity
         decimal Price
@@ -172,10 +156,9 @@ erDiagram
 ```
 
 - `Condition.Key` und `Rule.TargetQuestionId` werden beim Prüfen kontrolliert, nicht über Fremdschlüssel.
-- `LeadAnswer.QuestionId` und `LeadRuleHit.RuleId` sind Kopien der stabilen IDs und keine Fremdschlüssel.
+- `LeadAnswer` und `LeadRuleHit` verweisen auf Fragen und Regeln der unveränderlichen Version des Leads. Name und Preis in `LeadComponent` sind Kopien, weil der Abgleich mit der Firmendatenbank sie ändern kann.
+- Nicht eingeblendete Fragen haben keinen Eintrag in `LeadAnswer`. Bei `IsUnknown` gilt `Question.DefaultValue` als Annahme.
+- Die Änderungsliste einer Version wird durch Vergleich mit der vorherigen Version berechnet.
 - Verwendete Bausteine werden nur deaktiviert, nicht gelöscht. Versionen, auf die Leads verweisen, werden nicht gelöscht.
 - Das PDF wird nicht gespeichert, sondern bei Bedarf aus den Daten des Leads erzeugt.
 - Die Status-Werte sind vorläufig (siehe `Fachliches_Konzept.md`, „Leadverwaltung“).
-
-## Zu entscheiden
-- **Kopien im Lead:** Weil veröffentlichte Versionen unveränderlich sind, könnten `LeadAnswer` und `LeadRuleHit` auf `Question` und `Rule` verweisen, statt Texte zu kopieren. `AGENTS.md` verlangt derzeit die Kopien. Der Preis muss in jedem Fall kopiert werden.

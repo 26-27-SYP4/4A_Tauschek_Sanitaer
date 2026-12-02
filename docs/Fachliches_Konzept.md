@@ -1,5 +1,5 @@
 # Fachliches Konzept: Heizungskonfigurator
-Version: 0.7.0  
+Version: 0.8.0  
 Datum: 02.12.2026  
 Autor(en): Geßwagner David, Tauschek Stefan, Weißenhofer Moritz, Wiesner Felix  
 Auftraggeber: Tauschek Sanitär Heizung GmbH  
@@ -124,7 +124,7 @@ Bausteine werden in Regeln mit ihrer Artikelnummer angegeben. Die konkreten Rege
 4. **Bestätigen:** Erst danach wird der Entwurf veröffentlicht. Ab diesem Zeitpunkt verwendet der Heizungskonfigurator die neuen Fragen und Regeln.
 
 ### Versionierung
-Jede Veröffentlichung erzeugt eine neue Version des gesamten Fragenkatalogs mit allen Regeln. Zu jeder Version werden festgehalten:
+Jede Veröffentlichung erzeugt eine neue Version des gesamten Fragenkatalogs mit allen Regeln. Zu jeder Version sind abrufbar:
 - fortlaufende Versionsnummer
 - Zeitpunkt und Benutzer der Veröffentlichung
 - optionaler Kommentar
@@ -144,13 +144,13 @@ Ein Lead entsteht automatisch, wenn der Kunde den Konfigurator absendet, und wir
 - sonstige Bemerkungen des Kunden, falls angegeben
 - die Versionsnummer des Fragenkatalogs, mit der die Konfiguration erstellt wurde
 - das gewünschte Heizsystem (siehe „Heizsystem im Lead“)
-- alle Antworten aus dem Fragenkatalog mit Key und Fragetext zum Anfragezeitpunkt; bei „Ich weiß nicht“ den verwendeten Standardwert als Annahme
+- alle Antworten mit Verweis auf die jeweilige Frage der Version; bei „Ich weiß nicht“ den verwendeten Standardwert als Annahme
 - die ermittelten Bausteine und die Kostenschätzung
 - die Begründung: welche Regeln zugetroffen haben, mit ihren Bedingungen, den dafür maßgeblichen Antworten und dem jeweiligen Ergebnis
 - Zeitpunkt der Anfrage
 - Status, zuständigen Mitarbeiter und Notizen des AG
 
-Antworten und Begründung werden beim Lead selbst gespeichert. Spätere Änderungen an Fragen oder Regeln verändern einen bestehenden Lead daher nicht, und Regeln neuer Versionen werden nicht auf alte Leads angewendet.
+Antworten und Begründung verweisen auf die unveränderliche Version, mit der der Lead erstellt wurde. Name und Preis der Bausteine werden beim Lead gespeichert. Spätere Änderungen an Fragen oder Regeln verändern einen bestehenden Lead daher nicht, und Regeln neuer Versionen werden nicht auf alte Leads angewendet.
 
 ### Status eines Leads
 Jeder Lead hat genau einen Status. Der AG ändert ihn manuell; jede Änderung wird mit Zeitpunkt und Benutzer protokolliert.

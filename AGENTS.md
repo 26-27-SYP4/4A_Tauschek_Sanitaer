@@ -52,7 +52,7 @@ Vor Änderungen die relevanten Dokumente und den vorhandenen Code lesen. Bei Wid
 
 - Keine Preise, Prozentsätze für die Preisspanne, Standardwerte, Produktregeln oder Prioritätsgewichtungen erfinden. Fehlen freigegebene Angaben, nachfragen.
 - Artikel und Preise stammen aus der Firmendatenbank und werden über eine API-Schnittstelle übernommen; Zugriff darauf nur lesend.
-- Antworten eines Leads bleiben dem Fragenstand zum Anfragezeitpunkt zugeordnet: Der Lead verweist auf die Version (`CatalogVersionId`) und speichert Fragetexte, Antworten und die Begründung (zutreffende Regeln) selbst. Regeln neuer Versionen werden nie auf alte Leads angewendet.
+- Antworten eines Leads bleiben dem Fragenstand zum Anfragezeitpunkt zugeordnet: Der Lead verweist auf die Version (`CatalogVersionId`) und speichert seine Antworten und die Begründung als Verweise auf Fragen und zutreffende Regeln dieser Version; Name und Preis der Bausteine werden kopiert. Regeln neuer Versionen werden nie auf alte Leads angewendet.
 - Veröffentlichte Versionen des Fragenkatalogs sind unveränderlich. Der Key ist die Variable, in der eine Antwort gespeichert wird; Regeln beziehen sich auf Keys. Pro Version befüllt jeder Key genau eine Frage.
 - Details zu Abläufen stehen in `docs/Fachliches_Konzept.md`, nicht hier.
 
