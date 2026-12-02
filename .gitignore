@@ -16,6 +16,10 @@ dist/
 coverage/
 npm-debug.log*
 
+# OpenAPI Generator metadata and generated Git helper
+**/.openapi-generator/
+**/git_push.sh
+
 # VS Code: keep shared settings, ignore the rest
 **/.vscode/*
 !**/.vscode/settings.json
