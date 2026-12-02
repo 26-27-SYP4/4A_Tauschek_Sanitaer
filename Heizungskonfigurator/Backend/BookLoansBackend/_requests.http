@@ -23,9 +23,9 @@ POST {{baseUrl}}/Loans
 Content-type: application/json
 
 {
-   "bookId": 1,
-   "borrowerName": "abc"
-}
+            "bookId": 1,
+            "borrowerName": "abc"
+   }
 #####
 PUT {{baseUrl}}/Loans/1/return
 #####

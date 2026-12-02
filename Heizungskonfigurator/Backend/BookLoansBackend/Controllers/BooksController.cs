@@ -43,4 +43,10 @@ public class BooksController(DbService dbService) : ControllerBase
     }.CopyFrom(book);
     return dto;
   }
+
+  [HttpGet("servas")]
+  public string Servas()
+  {
+    return "Servas";
+  }
 }
