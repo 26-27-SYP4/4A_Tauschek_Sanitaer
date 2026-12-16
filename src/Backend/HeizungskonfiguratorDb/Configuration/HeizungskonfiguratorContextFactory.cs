@@ -12,17 +12,11 @@ public sealed class HeizungskonfiguratorContextFactory
     {
         var configuration = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
-            .AddJsonFile("appsettings.json", optional: false)
+            .AddJsonFile("appsettings.json", optional: true)
             .Build();
 
-        var connectionString = configuration.GetConnectionString("HeizungskonfiguratorOracle")
-            ?? throw new InvalidOperationException(
-                "Der ConnectionString 'HeizungskonfiguratorOracle' fehlt in appsettings.json.");
-
-        var options = new DbContextOptionsBuilder<HeizungskonfiguratorContext>()
-            .UseOracle(connectionString)
-            .Options;
-
-        return new HeizungskonfiguratorContext(options);
+        var options = new DbContextOptionsBuilder<HeizungskonfiguratorContext>();
+        HeizungskonfiguratorContext.ConfigureOracle(options, configuration);
+        return new HeizungskonfiguratorContext(options.Options);
     }
 }
