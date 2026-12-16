@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  min-height: 100svh;
+  background: #f4f7f8;
+  color: #14364c;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 6vw;
+  background: white;
+  border-bottom: 1px solid #d5e0e6;
+}
+
+.brand {
+  border-block: 4px solid;
+  border-color: #cf1338 transparent #1872ac;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+main {
+  max-width: 52rem;
+  margin: auto;
+  padding: clamp(3rem, 12vh, 8rem) 6vw;
+}
