@@ -72,7 +72,8 @@ Die Antwort des Endkunden auf eine Frage wird in einer Variable gespeichert; der
 | Antworttyp | Auswahl, Zahl oder Ja/Nein (siehe unten) | Auswahl |
 | Hilfetext | optionaler Erklärungstext zur Frage | Wo finde ich meinen Verbrauch? |
 | „Ich weiß nicht“ | ob diese Antwort angeboten wird; falls ja, mit Standardwert | ja, Standardwert laut Freigabe des AG |
-| Position | Stelle der Frage in der Reihenfolge | 3 |
+| Position | Stelle der Frage im gesamten Fragenkatalog | 3 |
+| Seitennummer | Fragen mit derselben Seitennummer erscheinen gemeinsam | 2 |
 | Aktiv | ob die Frage im Heizungskonfigurator verwendet wird | ja / nein |
 
 | Antworttyp | Zusätzliche Angaben | Eingabe im Konfigurator |
@@ -83,7 +84,15 @@ Die Antwort des Endkunden auf eine Frage wird in einer Variable gespeichert; der
 
 Eine Mehrfachauswahl ist nicht vorgesehen. Freitextfragen gibt es ebenfalls nicht, weil sich freie Texte nicht verlässlich auswerten lassen. Einzige Ausnahme ist das optionale Feld „Sonstige Bemerkungen“ am Ende des Konfigurators: Es wird nicht in Regeln verwendet, sondern nur im Lead angezeigt.
 
-**Reihenfolge:** Der Administrator bzw. der Geschäftsführer ordnet die Fragen in der Verwaltungskonsole durch Verschieben an. Der Heizungskonfigurator zeigt sie in dieser Reihenfolge, eine Frage pro Seite. Folgefragen erscheinen an ihrer Position nur dann, wenn ihre Bedingungen erfüllt sind.
+**Reihenfolge und Seitenaufteilung**
+
+Administrator und Geschäftsführer legen im Entwurf in der Verwaltungskonsole die Reihenfolge der Fragen fest und ordnen jede Frage einer Seite zu. Kurze, thematisch zusammengehörige Fragen wie Baujahr und beheizte Fläche können auf derselben Seite stehen. Eine umfangreiche Auswahlfrage mit vielen Kacheln kann eine eigene Seite erhalten.
+
+**Folgefragen und Navigation**
+
+Nach jeder Antwort prüft der Heizungskonfigurator, welche Folgefragen sichtbar sind. Eine Folgefrage kann direkt auf derselben Seite erscheinen, sofern sie hinter der Frage steht, von der sie abhängt. Ändert der Endkunde eine Antwort, werden die betroffenen Folgefragen sofort ein- oder ausgeblendet.
+
+Mit „Zurück“ und „Weiter“ wechselt der Endkunde zwischen den sichtbaren Seiten und kann frühere Antworten korrigieren. Seiten ohne sichtbare Fragen werden in beiden Richtungen übersprungen. Die Fortschrittsanzeige zählt nur sichtbare Seiten. Sind beispielsweise von drei Seiten nur die erste und die dritte sichtbar, zeigt sie auf der dritten Seite „2 von 2“ an.
 
 **Änderungen an Fragen:** Fragen dürfen geändert, deaktiviert und gelöscht werden; Fragetext, Hilfetext, Antwortmöglichkeiten, Antworttyp und Position sind frei änderbar. Eine neue Frage darf einen bereits verwendeten Key übernehmen, etwa wenn eine Frage neu formuliert wird. Dann gelten bestehende Regeln für diesen Key weiter, und Leads verschiedener Versionen lassen sich in der Verwaltungsapp gemeinsam nach diesem Key filtern. Der Antworttyp gehört zur Frage: Ändert er sich, behält der Key seinen Namen, Regeln mit unpassenden Vergleichen meldet die Prüfung, und alte Leads behalten ihren damaligen Antworttyp. Auswertungen über Versionen hinweg sind für diesen Key dann nur eingeschränkt möglich.
 
@@ -118,8 +127,8 @@ Bausteine werden in Regeln mit ihrer Artikelnummer angegeben. Die konkreten Rege
 ### Entwurf, Prüfung und Veröffentlichung
 Änderungen an Fragen und Regeln wirken nicht sofort. Sie werden zunächst in einem Entwurf gesammelt:
 
-1. **Bearbeiten:** Fragen und Regeln im Entwurf anlegen, ändern, verschieben, aktivieren, deaktivieren oder löschen.
-2. **Automatische Prüfung:** Das System meldet unter anderem Regeln, die einen Key verwenden, den keine aktive Frage befüllt, Regeln, die sich auf eine entfernte Antwortmöglichkeit oder einen inaktiven bzw. nicht mehr vorhandenen Baustein beziehen, Keys, die von mehr als einer Frage befüllt werden, Vergleiche, die nicht zum Antworttyp passen, Folgefragen, die sich gegenseitig bedingen, und Folgefragen, die vor der Frage stehen, von der sie abhängen.
+1. **Bearbeiten:** Fragen und Regeln im Entwurf anlegen, ändern, verschieben, aktivieren, deaktivieren oder löschen. Die Seitenzuordnung einer Frage kann im Entwurf geändert werden.
+2. **Automatische Prüfung:** Das System prüft, ob die Seitennummern in der festgelegten Fragenreihenfolge gleich bleiben oder steigen. Fällt die Seitennummer, meldet es die betroffene Frage und verhindert die Veröffentlichung. Das System meldet außerdem Regeln, die einen Key verwenden, den keine aktive Frage befüllt, Regeln, die sich auf eine entfernte Antwortmöglichkeit oder einen inaktiven bzw. nicht mehr vorhandenen Baustein beziehen, Keys, die von mehr als einer Frage befüllt werden, Vergleiche, die nicht zum Antworttyp passen, Folgefragen, die sich gegenseitig bedingen, und Folgefragen, die vor der Frage stehen, von der sie abhängen.
 3. **Testmodus:** Der Benutzer gibt Beispielantworten ein und sieht, welche Fragen eingeblendet werden, welche Regeln zutreffen, welche Bausteine gewählt werden und welche Kostenspanne entsteht.
 4. **Bestätigen:** Erst danach wird der Entwurf veröffentlicht. Ab diesem Zeitpunkt verwendet der Heizungskonfigurator die neuen Fragen und Regeln.
 

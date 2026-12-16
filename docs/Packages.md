@@ -22,8 +22,8 @@ P7 (Kostenschätzung) ──► P8 (PDF)
 | | |
 |---|---|
 | **Anforderungen** | KON-01, KON-02, KON-03, KON-11, KON-12 |
-| **Frontend** | Wizard-Komponente, Fragenrendering je Typ (Kacheln bei Auswahl, Zahl, Ja/Nein), Navigation (Zurück/Weiter), Fortschrittsanzeige, Hilfetext-Toggle |
-| **Backend** | Datenmodell (CatalogVersion, Question, AnswerOption), `GET /api/catalog/current` |
+| **Frontend** | Der Wizard gruppiert sichtbare Fragen nach `PageNumber` und zeigt sie in der Reihenfolge von `Position` an. „Zurück“ und „Weiter“ überspringen leere Seiten. Die Fortschrittsanzeige zählt nur sichtbare Seiten. Der Wizard zeigt je nach Antworttyp Auswahlkacheln, ein Zahlenfeld oder Ja/Nein an und bietet aufklappbare Hilfetexte. |
+| **Backend** | Datenmodell (CatalogVersion, Question, AnswerOption). `GET /api/catalog/current` liefert zu jeder Frage die Position im Katalog (`Position`) und die Seitennummer (`PageNumber`). |
 
 ---
 
@@ -32,7 +32,7 @@ P7 (Kostenschätzung) ──► P8 (PDF)
 | | |
 |---|---|
 | **Anforderungen** | KON-04, KON-05, KON-07, KON-13 |
-| **Frontend** | ShowQuestion-Auswertung, ShowHint-Auswertung, „Ich weiß nicht"-Option, Antworten im SessionStorage persistieren |
+| **Frontend** | Nach jeder Antwort die `ShowQuestion`- und `ShowHint`-Regeln auswerten, Folgefragen auch auf derselben Seite sofort ein- oder ausblenden und die sichtbaren Fragen für den Wizard aktualisieren. „Ich weiß nicht“ anbieten, wo erlaubt. Antworten im SessionStorage speichern und beim Neuladen an der zuletzt beantworteten Frage fortsetzen. |
 | **Backend** | Dieselbe Auswertungslogik in C# (serverseitige Prüfung beim Absenden), gemeinsame Testfälle für FE/BE-Parität |
 
 ---
@@ -52,8 +52,8 @@ P7 (Kostenschätzung) ──► P8 (PDF)
 | | |
 |---|---|
 | **Anforderungen** | FRG-01, FRG-03a, FRG-03b, FRG-03c, FRG-03d, FRG-03e, FRG-04a, FRG-04b, FRG-04c, FRG-05, FRG-06 |
-| **Frontend** | Fragen-Editor (Anlegen/Bearbeiten/Löschen), typspezifische Formularfelder (Auswahl: Optionsliste, Zahl: Einheit/Min/Max), Drag-and-Drop für Reihenfolge, Hilfetext- und Standardwert-Felder |
-| **Backend** | Fragen-CRUD-API, Rollenprüfung (Admin/GF schreiben, Mitarbeiter nur lesen), Key-Eindeutigkeit |
+| **Frontend** | Fragen-Editor (Anlegen/Bearbeiten/Löschen), typspezifische Formularfelder (Auswahl: Optionsliste, Zahl: Einheit/Min/Max), Drag-and-Drop für die Reihenfolge, Seitenzuordnung je Frage, Hilfetext- und Standardwert-Felder |
+| **Backend** | Fragen-CRUD-API mit Speicherung von `Position` und `PageNumber` im Entwurf, Rollenprüfung (Admin/GF schreiben, Mitarbeiter nur lesen), Key-Eindeutigkeit |
 
 ---
 
@@ -73,7 +73,7 @@ P7 (Kostenschätzung) ──► P8 (PDF)
 |---|---|
 | **Anforderungen** | FRG-09, FRG-10a, FRG-10b, FRG-10c, FRG-10d, FRG-10e, FRG-11, FRG-12, FRG-13 |
 | **Frontend** | Entwurfs-Ansicht, Validierungsergebnisse mit Fehlermeldungen, Testmodus-UI (Beispielantworten eingeben, Ergebnis anzeigen), Veröffentlichen-Dialog mit Kommentar, Versionshistorie, Wiederherstellen |
-| **Backend** | Entwurfsmechanismus (Draft kopieren/bearbeiten), Validierungsservice (5 Prüfungen), Test-Endpoint, Publish-Endpoint (Transaktion, Versionsnummer), Änderungsliste berechnen, Wiederherstellen |
+| **Backend** | Entwurfsmechanismus (Draft kopieren/bearbeiten), Validierungsservice (FRG-10a bis FRG-10e), Test-Endpoint, Publish-Endpoint (Transaktion, Versionsnummer), Änderungsliste berechnen, Wiederherstellen. Vor der Veröffentlichung prüft der Validierungsservice die Seitenfolge nach `Position`. Sinkt `PageNumber`, meldet er die betroffene Frage und blockiert die Veröffentlichung. |
 
 ---
 
