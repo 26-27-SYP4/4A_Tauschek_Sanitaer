@@ -1,0 +1,15 @@
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.cards a {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 16px;
+  background: white;
+  text-decoration: none;
+}
+.cards a:hover { border-color: var(--tauschek-blue); }
+strong { font-size: 21px; color: black; }
+span { color: #414141; font-weight: 400; flex: 1; margin-bottom: 16px; }
+.cards + p { font-size: 14px; }

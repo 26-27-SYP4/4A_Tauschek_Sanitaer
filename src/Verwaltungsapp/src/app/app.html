@@ -1,10 +1,37 @@
-<main>
+<div [class.workspace]="auth.user()" [class.login]="!auth.user()">
   <header>
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <rect width="48" height="48" rx="14" fill="#00685f"/>
-      <path d="M13 18H35M24 18V35M14 30Q17 27 20 30M28 30Q31 33 34 30" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <strong>Tauschek Sanitär</strong>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="14" fill="var(--tauschek-blue)"/>
+        <path d="M13 18H35M24 18V35M14 30Q17 27 20 30M28 30Q31 33 34 30" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      Tauschek Sanitär
+    </div>
+    @if (auth.user(); as account) {
+      <div class="identity">
+        <strong>{{ account.email }}</strong>
+        <span>{{ account.role }}</span>
+      </div>
+      <button class="primary" (click)="logout()">Abmelden</button>
+    }
   </header>
-  <router-outlet />
-</main>
+  @if (auth.user()) {
+    <nav aria-label="Hauptnavigation">
+      <a routerLink="/verwaltung" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
+      <a routerLink="/fragen" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active" ariaCurrentWhenActive="page">Fragen und Regeln</a>
+      @if (auth.canEditCatalog()) {
+        <a routerLink="/fragen/bearbeiten" routerLinkActive="active" ariaCurrentWhenActive="page">Entwurf bearbeiten</a>
+      }
+    </nav>
+  }
+  <main>
+    @if (signingOut()) {
+      <section role="status">Abmeldung läuft …</section>
+    } @else {
+      @if (logoutFailed() && !auth.user()) {
+        <p role="alert">Du bist lokal abgemeldet. Der Server konnte die Abmeldung nicht bestätigen.</p>
+      }
+      <router-outlet />
+    }
+  </main>
+</div>

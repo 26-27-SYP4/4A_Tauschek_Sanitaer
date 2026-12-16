@@ -1,0 +1,53 @@
+@switch (page) {
+  @case ('verwaltung') {
+    <small>Verwaltungsapp @if (auth.demo) { · Lokale Demo }</small>
+    <h1>Dashboard</h1>
+    <div class="cards">
+      <a routerLink="/fragen">
+        <strong>Fragen und Regeln</strong>
+        <span>Fragenkatalog und zugehörige Regeln ansehen.</span>
+        Zur Übersicht →
+      </a>
+      @if (auth.canEditCatalog()) {
+        <a routerLink="/fragen/bearbeiten">
+          <strong>Entwurf bearbeiten</strong>
+          <span>Fragen und Regeln im Entwurf verwalten.</span>
+          Zur Bearbeitungsansicht →
+        </a>
+      }
+    </div>
+    @if (auth.demo) {
+      <p>Die Demo zeigt die Zugriffsrechte deiner Rolle. Es sind keine Katalogdaten geladen.</p>
+    }
+  }
+  @case ('403') {
+    <section>
+      <small>Fehler 403</small>
+      <h1>Zugriff verweigert</h1>
+      <p>Deine Rolle erlaubt dir keinen Zugriff auf diese Seite.</p>
+      <a routerLink="/verwaltung">Zurück zum Dashboard</a>
+    </section>
+  }
+  @case ('**') {
+    <section>
+      <small>Fehler 404</small>
+      <h1>Seite nicht gefunden</h1>
+      <p>Diese Seite ist nicht verfügbar. Prüfe die Adresse oder öffne das Dashboard.</p>
+      <a routerLink="/verwaltung">Zurück zum Dashboard</a>
+    </section>
+  }
+  @default {
+    <section>
+      <small>Fragenkatalog</small>
+      @if (page === 'fragen/bearbeiten') {
+        <h1>Entwurf bearbeiten</h1>
+        <p>Du darfst Entwürfe bearbeiten und veröffentlichen. Der Editor ist noch nicht angebunden.</p>
+      } @else {
+        <h1>Fragen und Regeln</h1>
+        <p>Der Fragenkatalog ist noch nicht angebunden.</p>
+        @if (!auth.canEditCatalog()) { <p>Du hast Lesezugriff.</p> }
+      }
+      <a routerLink="/verwaltung">Zurück zum Dashboard</a>
+    </section>
+  }
+}
