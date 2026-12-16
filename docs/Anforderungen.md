@@ -49,28 +49,29 @@ Bezug: Fachkonzept „Soll-Zustand", „Fragenkatalog"
 
 ### KON-03 – Schritt-für-Schritt-Assistent [Prio 2]
 
-**Beschreibung:** Der Konfigurator zeigt eine Frage pro Seite. Der Endkunde navigiert mit „Zurück" und „Weiter". Eine Fortschrittsanzeige zeigt den aktuellen Stand.
+**Beschreibung:** Der Konfigurator zeigt kurze, thematisch zusammengehörige Fragen auf einer gemeinsamen Seite an. Umfangreichere Fragen können eine eigene Seite erhalten. Die Seitenzuordnung ist im Fragenkatalog festgelegt. Der Endkunde navigiert mit „Zurück“ und „Weiter“ zwischen den sichtbaren Seiten.
 
 **User Story:** Ich als Endkunde möchte schrittweise durch die Fragen geführt werden und meinen Fortschritt sehen, weil ich den Überblick behalten und jederzeit korrigieren möchte.
 
 **Akzeptanztest:**
-1. Pro Seite wird genau eine Frage angezeigt.
-2. „Weiter" zeigt die nächste Frage, „Zurück" die vorherige.
-3. Die Fortschrittsanzeige zeigt den aktuellen Schritt relativ zur Gesamtzahl der sichtbaren Fragen.
+1. Sind Baujahr und beheizte Fläche derselben Seite zugeordnet, erscheinen beide Fragen gemeinsam in der festgelegten Reihenfolge. Eine allein auf der nächsten Seite angeordnete Auswahlfrage erscheint separat.
+2. „Weiter“ öffnet die nächste sichtbare Seite, „Zurück“ die vorherige. Bereits eingegebene Antworten können dort geändert werden.
+3. Die Fortschrittsanzeige zeigt die laufende Nummer der aktuellen Seite und die Gesamtzahl der sichtbaren Seiten. Sind nur die Seiten 1 und 3 sichtbar, zeigt sie auf Seite 3 „2 von 2“ an.
 4. Ein vollständiger Testdurchlauf funktioniert ohne Fehler.
 
 ---
 
 ### KON-04 – Bedingte Folgefragen [Prio 2]
 
-**Beschreibung:** Fragen mit Einblendbedingungen (ShowQuestion-Regeln) werden nur angezeigt, wenn mindestens eine ihrer Bedingungen erfüllt ist. Nicht zutreffende Fragen werden übersprungen.
+**Beschreibung:** Nach jeder Antwort prüft der Konfigurator, welche Folgefragen sichtbar sind. Eine Frage mit Einblendbedingungen erscheint, sobald mindestens eine ihrer ShowQuestion-Regeln zutrifft. Das gilt auch für Folgefragen auf derselben Seite.
 
 **User Story:** Ich als Endkunde möchte nur die Fragen sehen, die zu meinen bisherigen Antworten passen, weil irrelevante Fragen verwirren und Zeit kosten.
 
 **Akzeptanztest:**
 1. Eine Frage mit ShowQuestion-Bedingung „heizsystem = Wärmepumpe" wird bei Auswahl „Wärmepumpe" angezeigt.
 2. Dieselbe Frage wird bei Auswahl „Biomasse" übersprungen.
-3. Die Fortschrittsanzeige passt sich an die tatsächlich sichtbaren Fragen an.
+3. Stehen beide Fragen auf derselben Seite, erscheint oder verschwindet die Folgefrage unmittelbar nach dem Ändern der Auswahl.
+4. Enthält eine Seite keine sichtbaren Fragen mehr, überspringt der Konfigurator sie in beiden Richtungen und aktualisiert die Fortschrittsanzeige. Wird eine Frage auf dieser Seite wieder sichtbar, zählt die Seite erneut mit.
 
 ---
 
@@ -83,7 +84,7 @@ Bezug: Fachkonzept „Soll-Zustand", „Fragenkatalog"
 **Akzeptanztest:**
 1. Bei einer Frage mit `AllowUnknown = true` wird „Ich weiß nicht" als Option angezeigt.
 2. Bei einer Frage mit `AllowUnknown = false` fehlt diese Option.
-3. Nach Auswahl von „Ich weiß nicht" kann zur nächsten Frage navigiert werden.
+3. „Ich weiß nicht“ gilt als gültige Antwort auf diese Frage. Sind die übrigen sichtbaren Eingaben der Seite gültig, kann der Endkunde mit „Weiter“ fortfahren.
 
 ---
 
@@ -94,7 +95,7 @@ Bezug: Fachkonzept „Soll-Zustand", „Fragenkatalog"
 **User Story:** Ich als Endkunde möchte bei fehlerhaften Eingaben sofort einen verständlichen Hinweis bekommen, weil ich Fehler direkt korrigieren und nicht erst beim Absenden erfahren möchte.
 
 **Akzeptanztest:**
-1. Ein leeres Pflichtfeld zeigt eine Fehlermeldung und verhindert „Weiter".
+1. Ein leeres sichtbares Pflichtfeld auf der aktuellen Seite zeigt eine Fehlermeldung und verhindert „Weiter“. Ausgeblendete Pflichtfelder blockieren den Seitenwechsel nicht.
 2. Eine Zahl unter dem Minimum oder über dem Maximum wird abgelehnt.
 3. Eine E-Mail-Adresse ohne @ wird abgelehnt.
 4. Jede Fehlermeldung ist auf Deutsch und verständlich formuliert.
@@ -184,7 +185,7 @@ Bezug: Fachkonzept „Soll-Zustand", „Fragenkatalog"
 
 **Akzeptanztest:**
 1. Nach Neuladen der Seite (F5) sind alle zuvor eingegebenen Antworten weiterhin vorhanden.
-2. Der Konfigurator setzt an der zuletzt beantworteten Frage fort.
+2. Der Konfigurator öffnet die Seite mit der zuletzt beantworteten Frage und setzt an dieser Frage fort.
 
 ---
 
@@ -246,21 +247,21 @@ Bezug: Fachkonzept „Fragenkatalog", „Pflege von Fragen und Regeln"
 
 ### FRG-03a – Frage anlegen [Prio 3]
 
-**Beschreibung:** Administrator und Geschäftsführer können im Entwurf eine neue Frage anlegen mit allen Pflichtfeldern: Key, Fragetext, Antworttyp, Position. Je nach Antworttyp zusätzlich Antwortmöglichkeiten (Auswahl) bzw. Einheit, Min und Max (Zahl).
+**Beschreibung:** Administrator und Geschäftsführer legen im Entwurf für jede neue Frage Key, Fragetext, Antworttyp, Position und Seitennummer fest. Je nach Antworttyp kommen Antwortmöglichkeiten (Auswahl) bzw. Einheit, Min und Max (Zahl) hinzu.
 
 **User Story:** Ich als Administrator möchte eine neue Frage im Fragenkatalog anlegen, weil sich die Anforderungen an die Heizungskonfiguration ändern können.
 
 **Akzeptanztest:**
-1. Eine Auswahlfrage kann mit Key, Fragetext, Position und Antwortmöglichkeiten angelegt werden.
-2. Eine Zahlfrage kann mit Key, Fragetext, Position, Einheit, Min und Max angelegt werden.
-3. Eine Ja/Nein-Frage kann mit Key, Fragetext und Position angelegt werden.
+1. Eine Auswahlfrage kann mit Key, Fragetext, Position, Seitennummer und Antwortmöglichkeiten angelegt werden.
+2. Eine Zahlfrage kann mit Key, Fragetext, Position, Seitennummer, Einheit, Min und Max angelegt werden.
+3. Eine Ja/Nein-Frage kann mit Key, Fragetext, Position und Seitennummer angelegt werden.
 4. Die neue Frage ist im Entwurf gespeichert.
 
 ---
 
 ### FRG-03b – Frage bearbeiten [Prio 3]
 
-**Beschreibung:** Administrator und Geschäftsführer können im Entwurf eine bestehende Frage bearbeiten: Fragetext, Hilfetext, Antwortoptionen, Antworttyp, „Ich weiß nicht" mit Standardwert und Position.
+**Beschreibung:** Administrator und Geschäftsführer können im Entwurf Fragetext, Hilfetext, Antwortoptionen, Antworttyp, „Ich weiß nicht“ mit Standardwert, Position und Seitennummer einer Frage bearbeiten.
 
 **User Story:** Ich als Administrator möchte bestehende Fragen anpassen können, weil sich Formulierungen oder Antwortmöglichkeiten ändern.
 
@@ -273,13 +274,13 @@ Bezug: Fachkonzept „Fragenkatalog", „Pflege von Fragen und Regeln"
 
 ### FRG-03c – Fragen neu anordnen [Prio 3]
 
-**Beschreibung:** Administrator und Geschäftsführer können die Reihenfolge der Fragen durch Verschieben (Änderung der Position) ändern. Die Position bestimmt die Anzeigereihenfolge im Konfigurator.
+**Beschreibung:** Administrator und Geschäftsführer können Fragen im Entwurf verschieben und einer Seite zuordnen. Die Position bestimmt die Reihenfolge im gesamten Katalog. Fragen mit derselben Seitennummer erscheinen gemeinsam.
 
 **User Story:** Ich als Administrator möchte die Reihenfolge der Fragen ändern können, weil eine logische Abfolge den Konfigurator verständlicher macht.
 
 **Akzeptanztest:**
 1. Eine Frage kann per Drag-and-Drop oder äquivalenter Funktion an eine andere Position verschoben werden.
-2. Nach dem Veröffentlichen zeigt der Konfigurator die Fragen in der neuen Reihenfolge.
+2. Eine Frage kann einer anderen Seite zugeordnet werden. Nach dem Veröffentlichen zeigt der Konfigurator die Fragen in der neuen Reihenfolge und Gruppierung.
 
 ---
 
@@ -349,7 +350,7 @@ Bezug: Fachkonzept „Fragenkatalog", „Pflege von Fragen und Regeln"
 
 ### FRG-05 – Fragenmerkmale [Prio 3]
 
-**Beschreibung:** Jede Frage hat: Key, Fragetext, Antworttyp (Auswahl, Zahl, Ja/Nein), optionaler Hilfetext, `AllowUnknown` mit Standardwert, Position, Aktiv. Auswahl: Liste der Antwortmöglichkeiten. Zahl: Einheit, Minimum, Maximum. Freitextfragen gibt es nicht.
+**Beschreibung:** Jede Frage hat einen Key, einen Fragetext, einen Antworttyp (Auswahl, Zahl, Ja/Nein), eine Position, eine Seitennummer (`PageNumber`) und ein Aktiv-Kennzeichen. Der Hilfetext ist optional. Ist `AllowUnknown` aktiviert, muss ein Standardwert hinterlegt sein. Auswahlfragen haben eine Liste von Antwortmöglichkeiten, Zahlfragen eine Einheit, ein Minimum und ein Maximum. Freitextfragen gibt es nicht.
 
 **User Story:** Ich als Administrator möchte alle Merkmale einer Frage konfigurieren können, weil verschiedene Fragetypen unterschiedliche Eingabeelemente und Validierungen benötigen.
 
@@ -507,15 +508,17 @@ Bezug: Fachkonzept „Fragenkatalog", „Pflege von Fragen und Regeln"
 
 ---
 
-### FRG-10e – Validierung: Folgefragen-Reihenfolge [Prio 3]
+### FRG-10e – Validierung der Fragen- und Seitenreihenfolge [Prio 3]
 
-**Beschreibung:** Vor dem Veröffentlichen prüft das System, ob ShowQuestion-Regeln nur Keys von Fragen mit kleinerer Position als die Zielfrage verwenden. Zirkuläre Abhängigkeiten (Fragen, die sich gegenseitig einblenden) werden erkannt.
+**Beschreibung:** Vor dem Veröffentlichen prüft das System, ob die Seitennummern in der Reihenfolge der Fragen gleich bleiben oder steigen. ShowQuestion-Regeln dürfen nur Keys von Fragen mit kleinerer Position als die Zielfrage verwenden, auch innerhalb einer Seite. Das System erkennt zirkuläre Abhängigkeiten.
 
 **User Story:** Ich als Administrator möchte gewarnt werden, wenn Folgefragen sich gegenseitig bedingen oder vor ihrer Bedingungsfrage stehen, weil der Konfigurator sie sonst nicht korrekt anzeigen kann.
 
 **Akzeptanztest:**
 1. Eine ShowQuestion-Regel, deren Bedingung einen Key einer Frage mit größerer Position als die Zielfrage verwendet, wird gemeldet.
 2. Zwei Fragen, die sich gegenseitig einblenden, werden gemeldet.
+3. Die Seitenfolge 1, 1, 2 ist zulässig. Bei 1, 2, 1 meldet das System die betroffene Frage und verhindert die Veröffentlichung.
+4. Eine Folgefrage darf auf derselben Seite wie die Frage stehen, von der sie abhängt, sofern diese in der Reihenfolge vor ihr steht.
 
 ---
 
@@ -1097,7 +1100,7 @@ Jede Anforderung hat Akzeptanzkriterien, anhand derer überprüft wird, ob sie e
 | Nr. | Anforderung | Akzeptanzkriterien | Prio |
 | --- | ----------- | ------------------- | ---- |
 | LEIST-02 | Die Kostenschätzung wird ohne spürbare Verzögerung berechnet. | Berechnung inkl. Antwort des Backends in unter 2 Sekunden; PDF-Erstellung in unter 5 Sekunden. | 2 |
-| LEIST-01 | Seitenwechsel innerhalb des Konfigurators laden schnell. | Wechsel zur nächsten Frage in unter 1 Sekunde (gemessen im Browser, normale Breitbandverbindung). | 3 |
+| LEIST-01 | Seitenwechsel innerhalb des Konfigurators laden schnell. | Wechsel zur nächsten sichtbaren Seite in unter 1 Sekunde (gemessen im Browser, normale Breitbandverbindung). | 3 |
 | LEIST-03 | Die Benachrichtigung erreicht die Empfänger zeitnah. | E-Mail wird innerhalb von 1 Minute nach dem Absenden an die vorgesehenen Empfänger verschickt. | 4 |
 
 ## 9. Sicherheit und Datenschutz
