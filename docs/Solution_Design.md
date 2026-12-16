@@ -52,7 +52,7 @@ Jede Version ist ein vollständiger, eigener Satz von Datensätzen (Schnappschus
 | Tabelle | Wichtige Felder | Hinweise |
 | ------- | --------------- | -------- |
 | `CatalogVersion` | `Id`, `VersionNumber` (leer beim Entwurf), `Status` (Draft/Published), `PublishedAt`, `PublishedByUserId`, `Comment` | Genau ein Datensatz mit Status Draft. Veröffentlichte Datensätze werden nie geändert. |
-| `Question` | `Id`, `CatalogVersionId`, `QuestionId` (stabil), `Key`, `Text`, `AnswerType` (Enum/Number/Boolean), `HelpText`, `AllowUnknown`, `DefaultValue`, `Unit`, `Min`, `Max`, `Position`, `IsActive` | `QuestionId` identifiziert die Frage, `Key` ist der Name der Variable, in die die Antwort geschrieben wird. Beide sind je Version eindeutig; derselbe `Key` kann in späteren Versionen von einer anderen Frage befüllt werden. `Position` bestimmt die Reihenfolge; Verschieben ändert nur `Position`. |
+| `Question` | `Id`, `CatalogVersionId`, `QuestionId` (stabil), `Key`, `Text`, `AnswerType` (Enum/Number/Boolean), `HelpText`, `AllowUnknown`, `DefaultValue`, `Unit`, `Min`, `Max`, `Position`, `PageNumber`, `IsActive` | `QuestionId` identifiziert die Frage. `Key` ist der Name der Variable, in die die Antwort geschrieben wird. Beide sind je Version eindeutig. In späteren Versionen kann eine andere Frage denselben `Key` befüllen. `Position` bestimmt die Reihenfolge im gesamten Katalog. Fragen mit gleicher `PageNumber` (Ganzzahl, Pflichtfeld) stehen auf derselben Seite. |
 | `AnswerOption` | `Id`, `QuestionRowId`, `Text`, `Position` | Nur bei `AnswerType = Enum` |
 | `Rule` | `Id`, `CatalogVersionId`, `RuleId` (stabil), `Name`, `IsActive`, `ActionType`, `ComponentId`, `FixedQuantity`, `TargetQuestionId`, `HintText` | Welche Felder genutzt werden, hängt von `ActionType` ab (siehe unten). |
 | `Condition` | `Id`, `RuleRowId`, `GroupNumber`, `Key`, `Operator`, `Value` | Gleiche `GroupNumber` innerhalb einer Regel: UND; verschiedene: ODER. `Value` als Text; Zahlen kulturunabhängig (Punkt als Dezimaltrennzeichen) |
@@ -74,6 +74,7 @@ Bedingungen beziehen sich auf den `Key`, nicht auf die Frage. Nur `ShowQuestion`
 - **Entwurf anlegen:** Gibt es keinen Entwurf, wird die letzte veröffentlichte Version vollständig kopiert (neue Primärschlüssel, gleiche stabile IDs).
 - **Bearbeiten:** Alle Änderungen gehen nur auf den Entwurf. Gegen gleichzeitige Bearbeitung durch zwei Benutzer schützt ein Concurrency-Token in EF Core (der zweite Speichervorgang wird mit Hinweis abgelehnt).
 - **Prüfen (Validate):** Jeder in Regeln verwendete `Key` wird von genau einer aktiven Frage befüllt; Werte verweisen auf vorhandene Antwortmöglichkeiten; Bausteine sind aktiv und vorhanden; Operator passt zum `AnswerType` der befüllenden Frage; jeder `Key` und jede `QuestionId` kommt nur einmal vor; Bedingungen einer `ShowQuestion`-Regel verwenden nur Keys von Fragen mit kleinerer `Position` als die Zielfrage (verhindert Zyklen und Vorgriffe).
+- **Seitenreihenfolge prüfen (FRG-10e):** In aufsteigender Reihenfolge nach `Position` muss `PageNumber` gleich bleiben oder steigen. Bei einer absteigenden Seitennummer meldet das Backend die betroffene Frage und blockiert die Veröffentlichung. Eine Folgefrage darf auf derselben Seite wie die auslösende Frage stehen, sofern ihre `Position` größer ist.
 - **Veröffentlichen:** In einer Datenbanktransaktion: Prüfung erneut ausführen, `VersionNumber` = höchste Nummer + 1, `Status = Published`, `PublishedAt`, `PublishedByUserId`, `Comment` setzen.
 - **Änderungsliste:** Vergleich einer Version bzw. des Entwurfs mit der vorherigen veröffentlichten Version über die stabilen IDs: neu (ID nur in der neuen Version), gelöscht (ID nur in der alten Version), aktiviert bzw. deaktiviert (`IsActive` geändert), verschoben (`Position` geändert), geändert (sonstige Felder, auch `Key` und `AnswerType`). Wird bei der Anzeige berechnet und nicht gespeichert.
 - **Wiederherstellen:** Kopiert eine alte Version als neuen Entwurf; erst das Veröffentlichen erzeugt die neue Version.
@@ -93,9 +94,9 @@ Nicht eingeblendete Fragen haben keinen Eintrag in `LeadAnswer`. Bei `IsUnknown`
 ### Schnittstellen
 | Richtung | Endpunkt | Zweck |
 | -------- | -------- | ----- |
-| Konfigurator-Frontend → Backend | `GET /api/catalog/current` | aktuelle Version: Fragen, Antwortmöglichkeiten, `ShowQuestion`- und `ShowHint`-Regeln (keine Bausteine, keine Preise) |
+| Konfigurator-Frontend → Backend | `GET /api/catalog/current` | Aktuelle veröffentlichte Version mit `CatalogVersionId`, Fragen inklusive `Position` und `PageNumber`, Antwortmöglichkeiten sowie `ShowQuestion`- und `ShowHint`-Regeln (keine Bausteine, keine Preise) |
 | Konfigurator-Frontend → Backend | `POST /api/configurations` | Absenden: `CatalogVersionId`, Antworten, Kontaktdaten, optionale Bemerkungen, Datenschutz-Zustimmung |
-| Verwaltungs-Frontend → Backend | `GET/PUT /api/admin/draft/...` | Entwurf lesen und bearbeiten (Fragen, Reihenfolge, Regeln) |
+| Verwaltungs-Frontend → Backend | `GET/PUT /api/admin/draft/...` | Entwurf lesen und bearbeiten (Fragen, Reihenfolge, Seitenzuordnung, Regeln) |
 | Verwaltungs-Frontend → Backend | `POST /api/admin/draft/validate` | automatische Prüfung |
 | Verwaltungs-Frontend → Backend | `POST /api/admin/draft/test` | Testmodus: Beispielantworten rein, Ergebnis wie beim Absenden raus, ohne Lead |
 | Verwaltungs-Frontend → Backend | `POST /api/admin/draft/publish` | Veröffentlichen mit Kommentar |
@@ -107,17 +108,18 @@ Die `/api/admin`-Endpunkte sind nicht öffentlich und prüfen Berechtigungen ser
 
 ### A) Fragen und Regeln pflegen und veröffentlichen
 1. Administrator oder Geschäftsführer öffnet in der Verwaltungsapp die Pflege des Fragenkatalogs. Die Verwaltungsapp lädt den Entwurf über die API; gibt es keinen, wird er aus der letzten Version angelegt.
-2. Der Benutzer legt Fragen an, ändert, verschiebt (neue `Position`) oder löscht sie, legt Regeln mit Bedingungsgruppen an und aktiviert, deaktiviert oder löscht sie. Jede Änderung wird sofort im Entwurf gespeichert; der öffentliche Konfigurator bleibt unverändert.
+2. Der Benutzer legt Fragen an, bearbeitet oder löscht sie. Er legt für jede Frage die Reihenfolge (`Position`) und die Seitenzuordnung (`PageNumber`) fest. Er kann Regeln mit Bedingungsgruppen anlegen, aktivieren, deaktivieren oder löschen. Die Verwaltungsapp speichert jede Änderung sofort im Entwurf. Der öffentliche Konfigurator verwendet weiterhin die zuletzt veröffentlichte Version.
 3. Der Benutzer startet die Prüfung. Fehler werden mit Verweis auf die betroffene Frage bzw. Regel angezeigt.
 4. Im Testmodus gibt der Benutzer Beispielantworten ein. Das Backend führt dieselbe Berechnung wie bei C) aus und liefert eingeblendete Fragen, zutreffende Regeln, Bausteine und Kostenspanne zurück, ohne einen Lead zu erzeugen.
 5. Der Benutzer bestätigt mit optionalem Kommentar. Das Backend prüft erneut, vergibt die Versionsnummer und macht die Version zur aktuellen.
 
 ### B) Endkunde füllt den Konfigurator aus
 1. Das Frontend lädt `GET /api/catalog/current` und merkt sich die `CatalogVersionId`.
-2. Fragen werden nach `Position` angezeigt, eine pro Seite. Vor jeder Frage prüft das Frontend ihre `ShowQuestion`-Regeln mit den bisherigen Antworten: Hat eine Frage solche Regeln, wird sie nur angezeigt, wenn mindestens eine davon zutrifft; sonst wird sie übersprungen.
-3. Nach jeder Antwort prüft das Frontend die `ShowHint`-Regeln und zeigt zutreffende Hinweise sofort an (KON-07).
-4. Bei „Ich weiß nicht“ wird die Antwort als unbekannt markiert; der Standardwert wird erst im Backend eingesetzt.
-5. Am Ende Kontaktdaten, optional sonstige Bemerkungen und Datenschutz-Zustimmung, dann Absenden.
+2. **Sichtbarkeit bestimmen.** Beim Laden und nach jeder Änderung einer Antwort prüft das Frontend die aktiven Fragen nach aufsteigender `Position`. Fragen ohne aktive `ShowQuestion`-Regel sind sichtbar. Für alle anderen muss mindestens eine solche Regel zutreffen. Die Prüfung berücksichtigt nur Antworten auf vorhergehende sichtbare Fragen. So erscheinen oder verschwinden Folgefragen auch auf der aktuellen Seite sofort.
+3. **Seiten bilden.** Das Frontend gruppiert die sichtbaren Fragen nach `PageNumber` und behält ihre Reihenfolge bei. „Zurück“ und „Weiter“ wechseln zwischen den so gebildeten Seiten. Für „Weiter“ müssen die sichtbaren Eingaben der aktuellen Seite gültig sein. Die Fortschrittsanzeige zählt die sichtbaren Seiten fortlaufend. Bei den Seitennummern 1 und 3 zeigt sie auf Seite 3 „2 von 2“ an.
+4. Nach jeder Antwort prüft das Frontend die `ShowHint`-Regeln und zeigt zutreffende Hinweise sofort an (KON-07).
+5. Bei „Ich weiß nicht“ markiert das Frontend die Antwort als unbekannt. Das Backend setzt den Standardwert erst beim Absenden ein.
+6. Am Ende gibt der Endkunde seine Kontaktdaten und optional sonstige Bemerkungen ein, stimmt dem Datenschutz zu und sendet die Konfiguration ab.
 
 Die Auswertung im Frontend dient nur der Bedienung. Das Backend wertet beim Absenden alles erneut aus und vertraut den Angaben des Frontends nicht. Die Auswertungslogik existiert damit in TypeScript und C#; beide werden mit denselben Testfällen geprüft.
 
