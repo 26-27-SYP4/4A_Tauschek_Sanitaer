@@ -6,8 +6,17 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Entities, Context und Factory kommen aus HeizungskonfiguratorDb; die Kopien hier nicht mitkompilieren. -->
+    <Compile Remove="Entities/**;Context/**;Configuration/**" />
   </ItemGroup>
 
   <ItemGroup>
