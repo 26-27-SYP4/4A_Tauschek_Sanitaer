@@ -1,4 +1,4 @@
 <Solution>
   <Project Path="src/Backend/Backend.csproj" />
-  <Project Path="src/HeizungskonfiguratorDb/HeizungskonfiguratorDb.csproj" />
+  <Project Path="src/CodeFirstDb/CodeFirstDb.csproj" />
 </Solution>
