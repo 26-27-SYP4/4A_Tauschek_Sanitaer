@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Heizungskonfigurator/Heizungskonfigurator.csproj" />
+  <Project Path="HeizungskonfiguratorDb/HeizungskonfiguratorDb.csproj" />
+</Solution>
