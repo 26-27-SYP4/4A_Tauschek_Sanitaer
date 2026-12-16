@@ -1,37 +1,50 @@
 <section>
   <small>Verwaltungsapp</small>
   <h1>Anmelden</h1>
-  @if (auth.demoCode; as code) {
-    <form #form="ngForm" (ngSubmit)="submit(form)" (input)="failed = false" autocomplete="off">
+  @if (auth.available) {
+    <form #form="ngForm" (ngSubmit)="submit(form)" (input)="error.set('')"
+      [attr.aria-busy]="pending()" autocomplete="off">
       <label for="email">E-Mail-Adresse</label>
       <input id="email" name="email" type="email" required email #mail="ngModel"
-        [(ngModel)]="email" placeholder="Demokonto unten auswählen" />
+        [(ngModel)]="email" [readOnly]="pending()" placeholder="E-Mail-Adresse eingeben" />
       @if (mail.invalid && (mail.touched || form.submitted)) {
         <p role="alert">Bitte eine gültige E-Mail-Adresse eingeben.</p>
       }
       <label for="password">Passwort</label>
       <div class="field">
         <input id="password" name="password" required #pw="ngModel" autocomplete="off"
-          [type]="visible ? 'text' : 'password'" [(ngModel)]="password" placeholder="Democode eingeben" />
-        <button type="button" class="toggle" (click)="visible = !visible">{{ visible ? 'Verbergen' : 'Anzeigen' }}</button>
+          [type]="visible ? 'text' : 'password'" ngModel
+          [readOnly]="pending()" placeholder="Passwort eingeben" />
+        <button type="button" class="toggle" [disabled]="pending()" (click)="visible = !visible">
+          {{ visible ? 'Verbergen' : 'Anzeigen' }}
+        </button>
       </div>
-      @if (failed) {
-        <p role="alert">Demokonto oder Democode ist falsch.</p>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
       } @else if (pw.invalid && (pw.touched || form.submitted)) {
-        <p role="alert">Bitte den Democode eingeben.</p>
+        <p role="alert">Bitte das Passwort eingeben.</p>
       }
-      <button class="primary" type="submit">Anmelden</button>
-    </form>
-    <aside>
-      <strong>Lokale Demo · Code <code>{{ code }}</code></strong>
-      <p>Rolle auswählen und den Code als Passwort eingeben. Keine echten Zugangsdaten verwenden.</p>
-      <div class="roles">
-        @for (account of accounts; track account.email) {
-          <button type="button" [attr.aria-pressed]="email === account.email"
-            (click)="email = account.email; failed = false">{{ account.role }}</button>
+      <button class="primary" type="submit" [disabled]="pending()">
+        @if (pending()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Anmeldung läuft …
+        } @else {
+          Anmelden
         }
-      </div>
-    </aside>
+      </button>
+    </form>
+    @if (auth.demo; as demo) {
+      <aside>
+        <strong>Lokale Demo · Code <code>{{ demo.code }}</code></strong>
+        <p>Rolle auswählen und den Code als Passwort eingeben. Keine echten Zugangsdaten verwenden.</p>
+        <div class="roles">
+          @for (account of demo.accounts; track account.email) {
+            <button type="button" [attr.aria-pressed]="email === account.email" [disabled]="pending()"
+              (click)="email = account.email; error.set('')">{{ account.role }}</button>
+          }
+        </div>
+      </aside>
+    }
   } @else {
     <p>Die Anmeldung ist noch nicht verfügbar.</p>
   }
