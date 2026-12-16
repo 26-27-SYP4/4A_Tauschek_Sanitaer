@@ -1,11 +1,49 @@
 using Heizungskonfigurator.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace Heizungskonfigurator.Context;
 
-public class HeizungskonfiguratorContext(DbContextOptions<HeizungskonfiguratorContext> options)
-    : DbContext(options)
+public class HeizungskonfiguratorContext : DbContext
 {
+    public HeizungskonfiguratorContext() : base()
+    {
+    }
+
+    public HeizungskonfiguratorContext(DbContextOptions<HeizungskonfiguratorContext> options)
+        : base(options)
+    {
+    }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        if (optionsBuilder.IsConfigured)
+            return;
+
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true)
+            .Build();
+
+        ConfigureOracle(optionsBuilder, configuration);
+    }
+
+    public static void ConfigureOracle(DbContextOptionsBuilder optionsBuilder, IConfiguration configuration)
+    {
+        // Auch die EF-Tools und der parameterlose Konstruktor verwenden dieselbe Konfiguration.
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__HeizungskonfiguratorOracle")
+            ?? Environment.GetEnvironmentVariable("HEIZUNGSKONFIGURATOR_ORACLE")
+            ?? configuration.GetConnectionString("HeizungskonfiguratorOracle");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "Für den Datenbankzugriff muss ConnectionStrings__HeizungskonfiguratorOracle gesetzt sein.");
+        }
+
+        optionsBuilder.UseOracle(connectionString);
+    }
+
     public DbSet<CatalogVersion> CatalogVersions => Set<CatalogVersion>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
