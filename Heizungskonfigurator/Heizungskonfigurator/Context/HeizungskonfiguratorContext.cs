@@ -1,11 +1,43 @@
 using Heizungskonfigurator.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace Heizungskonfigurator.Context;
 
-public class HeizungskonfiguratorContext(DbContextOptions<HeizungskonfiguratorContext> options)
-    : DbContext(options)
+public class HeizungskonfiguratorContext : DbContext
 {
+    // Wird verwendet, wenn der Context direkt ohne Optionen erstellt wird.
+    public HeizungskonfiguratorContext()
+    {
+    }
+
+    // Wird verwendet, wenn die Konfiguration bereits von außen übergeben wird.
+    public HeizungskonfiguratorContext(
+        DbContextOptions<HeizungskonfiguratorContext> options)
+        : base(options)
+    {
+    }
+
+    // Fallback gemäß HTL-Theoriefolie:
+    // Nur wenn noch kein Provider konfiguriert wurde, wird appsettings.json geladen.
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false)
+                .Build();
+
+            var connectionString =
+                configuration.GetConnectionString("HeizungskonfiguratorOracle")
+                ?? throw new InvalidOperationException(
+                    "Der ConnectionString 'HeizungskonfiguratorOracle' fehlt in appsettings.json.");
+
+            optionsBuilder.UseOracle(connectionString);
+        }
+    }
+
     public DbSet<CatalogVersion> CatalogVersions => Set<CatalogVersion>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
